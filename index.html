@@ -19,6 +19,25 @@ form{display:grid;gap:10px;background:var(--card);padding:18px;border-radius:18p
 form h2,.listhead h2{margin:0 0 2px;font-size:1.05rem}
 input,button{font:inherit;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);transition:border-color .2s,box-shadow .2s,transform .15s,background .2s}
 input:focus{outline:none;border-color:var(--mid);box-shadow:0 0 0 3px rgba(42,107,87,.25)}
+/* Premium date field styling */
+input[type="date"]{
+  color-scheme:dark;
+  min-height:52px;
+  width:100%;
+  cursor:pointer;
+  letter-spacing:.2px;
+}
+input[type="date"]::-webkit-calendar-picker-indicator{
+  filter:invert(.78);
+  opacity:.85;
+  cursor:pointer;
+  padding:4px;
+  border-radius:6px;
+}
+input[type="date"]::-webkit-calendar-picker-indicator:hover{
+  background:rgba(227,184,95,.14);
+}
+
 button:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
 form button{background:var(--gold);color:#2a1f05;border:0;font-weight:700;cursor:pointer}
 form button:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(227,184,95,.45)}
