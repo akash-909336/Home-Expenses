@@ -29,25 +29,21 @@ input:focus{outline:none;border-color:var(--mid);box-shadow:0 0 0 3px rgba(42,10
 .date-wrap.date-focused .date-placeholder{display:none}
 
 
-/* Premium date field styling */
-input[type="date"]{
-  color-scheme:dark;
-  min-height:52px;
-  width:100%;
-  cursor:pointer;
-  letter-spacing:.2px;
+/* Clean date field: show our own subtle placeholder */
+.date-wrap{position:relative;width:100%}
+.date-wrap input{width:100%;display:block}
+.date-wrap input.empty-date::-webkit-datetime-edit{color:transparent}
+.date-wrap input.empty-date::-webkit-calendar-picker-indicator{
+  filter:invert(.78);opacity:.85;cursor:pointer;padding:4px;border-radius:6px
 }
-input[type="date"]::-webkit-calendar-picker-indicator{
-  filter:invert(.78);
-  opacity:.85;
-  cursor:pointer;
-  padding:4px;
-  border-radius:6px;
+.date-wrap input.empty-date::-webkit-calendar-picker-indicator:hover{
+  background:rgba(227,184,95,.14)
 }
-input[type="date"]::-webkit-calendar-picker-indicator:hover{
-  background:rgba(227,184,95,.14);
+.date-placeholder{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  color:var(--mute);opacity:.78;pointer-events:none;z-index:1
 }
-
+.date-wrap.has-value .date-placeholder{display:none}
 button:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
 form button{background:var(--gold);color:#2a1f05;border:0;font-weight:700;cursor:pointer}
 form button:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(227,184,95,.45)}
@@ -247,11 +243,13 @@ function checkImport(){
 
 var dateField=get('date');
 var dateWrap=dateField.parentElement;
-function syncDatePlaceholder(){dateWrap.classList.toggle('has-value',!!dateField.value);}
+function syncDatePlaceholder(){
+  var hasDate=!!dateField.value;
+  dateWrap.classList.toggle('has-value',hasDate);
+  dateField.classList.toggle('empty-date',!hasDate);
+}
 dateField.addEventListener('input',syncDatePlaceholder);
 dateField.addEventListener('change',syncDatePlaceholder);
-dateField.addEventListener('focus',function(){dateWrap.classList.add('date-focused');});
-dateField.addEventListener('blur',function(){dateWrap.classList.remove('date-focused');syncDatePlaceholder();});
 syncDatePlaceholder();
 
 get('f').onsubmit=async function(ev){
