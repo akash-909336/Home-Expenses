@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Home Expenses</title>
+<style>
+:root{--bg:#eef1ee;--card:#fff;--ink:#17231f;--mute:#66736d;--line:#d8ded9;--deep:#10342b;--mid:#2a6b57;--gold:#e3b85f;--red:#c0392b;--sh:0 1px 2px rgba(16,52,43,.06),0 8px 24px rgba(16,52,43,.07)}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1714;--card:#17241f;--ink:#e8efeb;--mute:#8fa39a;--line:#2a3b34;--sh:0 8px 24px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+.page{max-width:980px;margin:0 auto;padding:16px}
+header{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--deep),var(--mid));color:#fff;border-radius:22px;padding:26px 24px;box-shadow:var(--sh);animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+header::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(227,184,95,.35),transparent 70%);animation:drift 9s ease-in-out infinite alternate}
+header>*{position:relative;z-index:1}
+.label{opacity:.8;font-size:.95rem}
+#total{font:700 clamp(2.6rem,9vw,4rem)/1.1 Georgia,"Times New Roman",serif;color:var(--gold);letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.stats{display:flex;gap:28px;margin-top:10px;flex-wrap:wrap}
+.stats b{display:block;font-size:1.15rem}
+.stats span{font-size:.85rem;opacity:.75}
+.grid{display:grid;gap:16px;margin-top:16px;align-items:start}
+form{display:grid;gap:10px;background:var(--card);padding:18px;border-radius:18px;box-shadow:var(--sh);animation:rise .7s .12s cubic-bezier(.2,.8,.2,1) both}
+form h2,.listhead h2{margin:0 0 2px;font-size:1.05rem}
+input,button{font:inherit;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);transition:border-color .2s,box-shadow .2s,transform .15s,background .2s}
+input:focus{outline:none;border-color:var(--mid);box-shadow:0 0 0 3px rgba(42,107,87,.25)}
+button:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
+form button{background:var(--gold);color:#2a1f05;border:0;font-weight:700;cursor:pointer}
+form button:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(227,184,95,.45)}
+form button:active{transform:scale(.97)}
+.listhead{display:flex;justify-content:space-between;align-items:center;gap:10px;animation:rise .7s .2s both}
+.dl{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600;color:var(--mid);background:var(--card);box-shadow:var(--sh)}
+.dl:hover:not(:disabled){transform:translateY(-2px);border-color:var(--mid)}
+.dl:active:not(:disabled){transform:scale(.96)}
+.dl:disabled{opacity:.45;cursor:not-allowed}
+.dl svg{width:16px;height:16px;transition:transform .25s}
+.dl:hover:not(:disabled) svg{transform:translateY(2px)}
+ul{list-style:none;padding:0;margin:10px 0 0}
+li{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--sh);transition:transform .2s,opacity .25s,max-height .3s,margin .3s,padding .3s;max-height:90px;overflow:hidden}
+li:hover{transform:translateX(4px)}
+li.new{animation:pop .5s cubic-bezier(.2,1.2,.3,1)}
+li.out{opacity:0;transform:translateX(40px);max-height:0;margin-bottom:0;padding-top:0;padding-bottom:0}
+li .info{flex:1;min-width:0}
+li .name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+li small{color:var(--mute)}
+li b{font-variant-numeric:tabular-nums}
+li button{min-width:44px;min-height:40px;padding:6px 10px;cursor:pointer;background:transparent;color:var(--mute)}
+li button:hover{border-color:var(--red);color:var(--red)}
+li button.arm{background:var(--red);border-color:var(--red);color:#fff;animation:shake .3s}
+.empty{text-align:center;color:var(--mute);padding:36px 12px;background:var(--card);border-radius:14px;border:1.5px dashed var(--line)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(-10px);background:rgba(227,184,95,.45)}}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes drift{to{transform:translate(-40px,30px) scale(1.15)}}
+@media(min-width:860px){
+  .page{padding:32px}
+  header{padding:34px 36px}
+  .grid{grid-template-columns:340px 1fr;gap:24px}
+  form{position:sticky;top:24px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+.auth{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;font-size:.9rem;margin-bottom:6px}
+.auth span{opacity:.85}
+.authbtn{padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);cursor:pointer;font-weight:600}
+.authbtn:hover{background:rgba(255,255,255,.26)}
+.note{margin:8px 0 0;color:var(--mute);font-size:.92rem;min-height:1.4em}
+.note.err{color:var(--red);font-weight:600}
+#imp{margin-top:8px}
+@media(min-width:860px){.grid.single{grid-template-columns:1fr}}
+</style></head><body>
+<div class="page">
+<header>
+  <div class="auth" id="auth"></div>
+  <div class="label">Total spent</div>
+  <div id="total">₹0</div>
+  <div class="stats"><div><b id="month">₹0</b><span>This month</span></div><div><b id="count">0</b><span>Entries</span></div></div>
+</header>
+<div class="grid single" id="grid">
+<form id="f" hidden>
+  <h2>Add expense</h2>
+  <input id="name" placeholder="Item name" required autocomplete="off">
+  <input id="price" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Price (₹)" required>
+  <input id="date" type="date" aria-label="Date" required>
+  <button>Add</button>
+</form>
+<section>
+  <div class="listhead"><h2>Recent expenses</h2><button type="button" class="dl" id="dl" title="Download as CSV (opens in Excel / Google Sheets)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>Download</button></div>
+  <p class="note" id="note"></p>
+  <button type="button" class="dl" id="imp" hidden></button>
+  <ul id="list"></ul>
+</section>
+</div>
+</div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,collection,onSnapshot,addDoc,deleteDoc,doc,writeBatch,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// 1) Paste your Firebase web app config here (Firebase console > Project settings > Your apps)
+var cfg={apiKey: "AIzaSyA0HaZA6tSdKqAzD5SHuNPy5uM9tJmeYeU",authDomain: "house-58ba5.firebaseapp.com",projectId: "house-58ba5",appId: "1:465366709698:web:1f4da41a7ab4a728a5525b"};
+
+var data=[],newIds=new Set(),first=true,loading=true,shown=0,raf=0,user=null,db=null,auth=null;
+var ready=cfg.apiKey.indexOf('PASTE')!==0;
+function get(id){return document.getElementById(id)}
+function rs(n){return '₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2})}
+function today(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+function sum(arr){return Math.round(arr.reduce(function(a,e){return a+e.amt},0)*100)/100}
+function note(m,err){var n=get('note');n.textContent=m||'';n.className='note'+(err?' err':'')}
+function fail(e){note(e&&e.code==='permission-denied'?"This Google account doesn't have edit access.":'Could not save. Check your connection and try again.',true)}
+function countTo(t){
+  cancelAnimationFrame(raf);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){shown=t;get('total').textContent=rs(t);return}
+  var from=shown,t0=performance.now();
+  (function step(now){
+    var k=Math.min((now-t0)/700,1),v=from+(t-from)*(1-Math.pow(1-k,3));
+    get('total').textContent=rs(Math.round(v*100)/100);
+    if(k<1)raf=requestAnimationFrame(step);else shown=t;
+  })(t0);
+}
+function sorted(){
+  return data.map(function(e,i){return{e:e,i:i}}).sort(function(a,b){
+    return (b.e.date||'').localeCompare(a.e.date||'')||b.i-a.i;
+  }).map(function(o){return o.e});
+}
+function csvCell(v){
+  v=String(v);
+  if(/^[=+\-@\t\r]/.test(v))v="'"+v;
+  return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+}
+function download(){
+  if(!data.length)return;
+  var rows=[['Date','Item','Amount (INR)']];
+  sorted().forEach(function(e){rows.push([e.date||'',e.item,e.amt])});
+  var csv='\ufeff'+rows.map(function(r){return r.map(csvCell).join(',')}).join('\r\n');
+  var url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  var a=document.createElement('a');
+  a.href=url;a.download='home-expenses-'+today()+'.csv';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},1000);
+}
+get('dl').onclick=download;
+
+function draw(){
+  get('dl').disabled=!data.length;
+  var ym=today().slice(0,7);
+  countTo(sum(data));
+  get('month').textContent=rs(sum(data.filter(function(e){return e.date&&e.date.slice(0,7)===ym})));
+  get('count').textContent=data.length;
+  var ul=get('list');ul.textContent='';
+  if(!data.length){
+    var m=document.createElement('div');m.className='empty';
+    m.textContent=loading&&ready?'Loading…':(user?'No expenses yet. Add your first one.':'No expenses yet.');
+    ul.appendChild(m);return;
+  }
+  sorted().forEach(function(e){
+    var li=document.createElement('li'),w=document.createElement('div'),n=document.createElement('span'),d=document.createElement('small'),p=document.createElement('b');
+    if(newIds.has(e.id))li.className='new';
+    w.className='info';n.className='name';n.textContent=e.item;
+    d.textContent=e.date?e.date.split('-').reverse().join('-'):'No date';
+    w.append(n,d);p.textContent=rs(e.amt);
+    li.append(w,p);
+    if(user){
+      var x=document.createElement('button'),t;
+      x.type='button';x.textContent='✕';x.title='Remove';x.setAttribute('aria-label','Remove '+e.item);
+      x.onclick=function(){
+        if(!x.classList.contains('arm')){
+          x.classList.add('arm');x.textContent='Sure?';
+          t=setTimeout(function(){x.classList.remove('arm');x.textContent='✕'},3000);
+          return;
+        }
+        clearTimeout(t);li.classList.add('out');
+        setTimeout(function(){
+          deleteDoc(doc(db,'expenses',e.id)).catch(function(err){li.classList.remove('out');x.classList.remove('arm');x.textContent='✕';fail(err)});
+        },280);
+      };
+      li.appendChild(x);
+    }
+    ul.appendChild(li);
+  });
+  newIds.clear();
+}
+
+function renderAuth(){
+  var a=get('auth');a.textContent='';
+  if(!ready)return;
+  var b=document.createElement('button');b.type='button';b.className='authbtn';
+  if(user){
+    var s=document.createElement('span');s.textContent=user.displayName||user.email;a.appendChild(s);
+    b.textContent='Sign out';b.onclick=function(){signOut(auth)};
+  }else{
+    b.textContent='Sign in to edit';
+    b.onclick=function(){signInWithPopup(auth,new GoogleAuthProvider()).catch(function(e){if(e.code!=='auth/popup-closed-by-user')note('Sign-in failed. Please try again.',true)})};
+  }
+  a.appendChild(b);
+}
+function checkImport(){
+  var b=get('imp'),local=[];
+  try{local=JSON.parse(localStorage.getItem('gharHisab'))||[]}catch(e){}
+  var show=!!user&&local.length>0&&!localStorage.getItem('gharHisabImported');
+  b.hidden=!show;
+  if(!show)return;
+  b.textContent='Import '+local.length+' entries from this device';
+  b.onclick=async function(){
+    b.disabled=true;
+    try{
+      for(var k=0;k<local.length;k+=400){
+        var batch=writeBatch(db);
+        local.slice(k,k+400).forEach(function(e){
+          batch.set(doc(collection(db,'expenses')),{item:String(e.item).slice(0,100),amt:Number(e.amt),date:e.date||'',createdAt:serverTimestamp()});
+        });
+        await batch.commit();
+      }
+      localStorage.setItem('gharHisabImported','1');b.hidden=true;note('Imported.');
+    }catch(err){fail(err)}
+    b.disabled=false;
+  };
+}
+
+get('f').onsubmit=async function(ev){
+  ev.preventDefault();
+  var item={item:get('name').value.trim(),amt:Math.round(Number(get('price').value)*100)/100,date:get('date').value,createdAt:serverTimestamp()};
+  try{
+    await addDoc(collection(db,'expenses'),item);
+    get('f').reset();get('date').value=today();get('name').focus();note('');
+  }catch(e){fail(e)}
+};
+get('date').value=today();
+
+if(ready){
+  var app=initializeApp(cfg);
+  auth=getAuth(app);db=getFirestore(app);
+  onSnapshot(collection(db,'expenses'),function(snap){
+    snap.docChanges().forEach(function(c){if(c.type==='added'&&!first)newIds.add(c.doc.id)});
+    data=snap.docs.map(function(d){var v=d.data();return{id:d.id,item:String(v.item||''),amt:Number(v.amt)||0,date:v.date||''}});
+    first=false;loading=false;draw();
+  },function(){loading=false;note('Could not load expenses.',true);draw()});
+  onAuthStateChanged(auth,function(u){
+    user=u;renderAuth();
+    get('f').hidden=!u;get('grid').classList.toggle('single',!u);
+    note(u?'':'View only. Sign in with Google to edit.');
+    checkImport();draw();
+  });
+}else{
+  note('Firebase is not set up yet. Paste your config into index.html.',true);
+  draw();
+}
+</script></body></html>
