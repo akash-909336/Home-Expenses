@@ -75,7 +75,8 @@ li button.arm{background:var(--red);border-color:var(--red);color:#fff;animation
 <form id="f" hidden>
   <h2>Add expense</h2>
   <input id="name" placeholder="Item name" required autocomplete="off">
-  <input id="price" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Price (₹)" required>
+  <input id="price" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Price per unit (₹)" required>
+  <input id="qty" type="number" inputmode="numeric" min="1" step="1" value="1" placeholder="Quantity" required>
   <input id="date" type="date" aria-label="Date" required>
   <button>Add</button>
 </form>
@@ -92,8 +93,8 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-ap
 import{getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getFirestore,collection,onSnapshot,addDoc,deleteDoc,doc,writeBatch,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// 1) Paste your Firebase web app config here (Firebase console > Project settings > Your apps)
-var cfg={apiKey: "AIzaSyA0HaZA6tSdKqAzD5SHuNPy5uM9tJmeYeU",authDomain: "house-58ba5.firebaseapp.com",projectId: "house-58ba5",appId: "1:465366709698:web:1f4da41a7ab4a728a5525b"};
+// Firebase web app config
+var cfg={apiKey:"AIzaSyA0HaZA6tSdKqAzD5SHuNPy5uM9tJmeYeU",authDomain:"house-58ba5.firebaseapp.com",projectId:"house-58ba5",appId:"1:465366709698:web:1f4da41a7ab4a728a5525b"};
 
 var data=[],newIds=new Set(),first=true,loading=true,shown=0,raf=0,user=null,db=null,auth=null;
 var ready=cfg.apiKey.indexOf('PASTE')!==0;
@@ -125,8 +126,8 @@ function csvCell(v){
 }
 function download(){
   if(!data.length)return;
-  var rows=[['Date','Item','Amount (INR)']];
-  sorted().forEach(function(e){rows.push([e.date||'',e.item,e.amt])});
+  var rows=[['Date','Item','Quantity','Price per unit (INR)','Total (INR)']];
+  sorted().forEach(function(e){rows.push([e.date||'',e.item,e.qty||1,e.price??e.amt,e.amt])});
   var csv='\ufeff'+rows.map(function(r){return r.map(csvCell).join(',')}).join('\r\n');
   var url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   var a=document.createElement('a');
@@ -152,7 +153,7 @@ function draw(){
     var li=document.createElement('li'),w=document.createElement('div'),n=document.createElement('span'),d=document.createElement('small'),p=document.createElement('b');
     if(newIds.has(e.id))li.className='new';
     w.className='info';n.className='name';n.textContent=e.item;
-    d.textContent=e.date?e.date.split('-').reverse().join('-'):'No date';
+    d.textContent=(e.date?e.date.split('-').reverse().join('-'):'No date')+' • Qty: '+(e.qty||1)+' • '+rs(e.price??e.amt)+' each';
     w.append(n,d);p.textContent=rs(e.amt);
     li.append(w,p);
     if(user){
@@ -202,7 +203,7 @@ function checkImport(){
       for(var k=0;k<local.length;k+=400){
         var batch=writeBatch(db);
         local.slice(k,k+400).forEach(function(e){
-          batch.set(doc(collection(db,'expenses')),{item:String(e.item).slice(0,100),amt:Number(e.amt),date:e.date||'',createdAt:serverTimestamp()});
+          batch.set(doc(collection(db,'expenses')),{item:String(e.item).slice(0,100),amt:Number(e.amt),price:Number(e.price)||Number(e.amt),qty:Number(e.qty)||1,date:e.date||'',createdAt:serverTimestamp()});
         });
         await batch.commit();
       }
@@ -214,10 +215,24 @@ function checkImport(){
 
 get('f').onsubmit=async function(ev){
   ev.preventDefault();
-  var item={item:get('name').value.trim(),amt:Math.round(Number(get('price').value)*100)/100,date:get('date').value,createdAt:serverTimestamp()};
+  var name=get('name').value.trim();
+  var price=Number(get('price').value);
+  var qty=Number(get('qty').value);
+  if(!name||!Number.isFinite(price)||price<=0||!Number.isInteger(qty)||qty<1){
+    note('Enter a valid item name, price and whole-number quantity.',true);
+    return;
+  }
+  var item={
+    item:name,
+    price:price,
+    qty:qty,
+    amt:Math.round(price*qty*100)/100,
+    date:get('date').value,
+    createdAt:serverTimestamp()
+  };
   try{
     await addDoc(collection(db,'expenses'),item);
-    get('f').reset();get('date').value=today();get('name').focus();note('');
+    get('f').reset();get('qty').value=1;get('date').value=today();get('name').focus();note('');
   }catch(e){fail(e)}
 };
 get('date').value=today();
@@ -227,7 +242,12 @@ if(ready){
   auth=getAuth(app);db=getFirestore(app);
   onSnapshot(collection(db,'expenses'),function(snap){
     snap.docChanges().forEach(function(c){if(c.type==='added'&&!first)newIds.add(c.doc.id)});
-    data=snap.docs.map(function(d){var v=d.data();return{id:d.id,item:String(v.item||''),amt:Number(v.amt)||0,date:v.date||''}});
+    data=snap.docs.map(function(d){
+      var v=d.data();
+      var qty=Number(v.qty)||1;
+      var amt=Number(v.amt)||0;
+      return{id:d.id,item:String(v.item||''),amt:amt,price:Number(v.price)||amt/qty,qty:qty,date:v.date||''};
+    });
     first=false;loading=false;draw();
   },function(){loading=false;note('Could not load expenses.',true);draw()});
   onAuthStateChanged(auth,function(u){
