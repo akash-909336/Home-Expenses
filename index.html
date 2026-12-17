@@ -76,8 +76,8 @@ li button.arm{background:var(--red);border-color:var(--red);color:#fff;animation
   <h2>Add expense</h2>
   <input id="name" placeholder="Item name" required autocomplete="off">
   <input id="price" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Price per unit (₹)" required>
-  <input id="qty" type="number" inputmode="numeric" min="1" step="1" value="1" placeholder="Quantity" required>
-  <input id="date" type="date" aria-label="Date" required>
+  <input id="qty" type="number" inputmode="numeric" min="1" step="1" placeholder="Quantity">
+  <input id="date" type="date" aria-label="Date">
   <button>Add</button>
 </form>
 <section>
@@ -217,7 +217,7 @@ get('f').onsubmit=async function(ev){
   ev.preventDefault();
   var name=get('name').value.trim();
   var price=Number(get('price').value);
-  var qty=Number(get('qty').value);
+  var qty=get('qty').value.trim()===''?1:Number(get('qty').value);
   if(!name||!Number.isFinite(price)||price<=0||!Number.isInteger(qty)||qty<1){
     note('Enter a valid item name, price and whole-number quantity.',true);
     return;
@@ -227,15 +227,14 @@ get('f').onsubmit=async function(ev){
     price:price,
     qty:qty,
     amt:Math.round(price*qty*100)/100,
-    date:get('date').value,
+    date:get('date').value||today(),
     createdAt:serverTimestamp()
   };
   try{
     await addDoc(collection(db,'expenses'),item);
-    get('f').reset();get('qty').value=1;get('date').value=today();get('name').focus();note('');
+    get('f').reset();get('name').focus();note('');
   }catch(e){fail(e)}
 };
-get('date').value=today();
 
 if(ready){
   var app=initializeApp(cfg);
