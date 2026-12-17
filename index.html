@@ -19,6 +19,16 @@ form{display:grid;gap:10px;background:var(--card);padding:18px;border-radius:18p
 form h2,.listhead h2{margin:0 0 2px;font-size:1.05rem}
 input,button{font:inherit;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);transition:border-color .2s,box-shadow .2s,transform .15s,background .2s}
 input:focus{outline:none;border-color:var(--mid);box-shadow:0 0 0 3px rgba(42,107,87,.25)}
+.date-wrap{position:relative;width:100%}
+.date-wrap input{width:100%;display:block}
+.date-placeholder{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  color:var(--mute);opacity:.78;pointer-events:none;z-index:1;
+}
+.date-wrap.has-value .date-placeholder{display:none}
+.date-wrap.date-focused .date-placeholder{display:none}
+
+
 /* Premium date field styling */
 input[type="date"]{
   color-scheme:dark;
@@ -96,7 +106,10 @@ li button.arm{background:var(--red);border-color:var(--red);color:#fff;animation
   <input id="name" placeholder="Item name" required autocomplete="off">
   <input id="price" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Price per unit (₹)" required>
   <input id="qty" type="number" inputmode="numeric" min="1" step="1" placeholder="Quantity">
-  <input id="date" type="date" aria-label="Date">
+  <div class="date-wrap">
+    <span class="date-placeholder" id="datePlaceholder">Date</span>
+    <input id="date" type="date" aria-label="Date">
+  </div>
   <button>Add</button>
 </form>
 <section>
@@ -231,6 +244,15 @@ function checkImport(){
     b.disabled=false;
   };
 }
+
+var dateField=get('date');
+var dateWrap=dateField.parentElement;
+function syncDatePlaceholder(){dateWrap.classList.toggle('has-value',!!dateField.value);}
+dateField.addEventListener('input',syncDatePlaceholder);
+dateField.addEventListener('change',syncDatePlaceholder);
+dateField.addEventListener('focus',function(){dateWrap.classList.add('date-focused');});
+dateField.addEventListener('blur',function(){dateWrap.classList.remove('date-focused');syncDatePlaceholder();});
+syncDatePlaceholder();
 
 get('f').onsubmit=async function(ev){
   ev.preventDefault();
